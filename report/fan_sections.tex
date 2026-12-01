@@ -1,0 +1,81 @@
+% Component for the shared IEEE conference paper, not a complete final report.
+% Insert from a main .tex file at repository root; requires graphicx and booktabs.
+
+\subsection{Data and Controlled Baselines}
+We evaluate rotation robustness on Fashion-MNIST's ten clothing categories~\cite{xiao2017fashion}.
+Using a fixed dataset seed of 599, we reserve a stratified validation set of 6,000
+images from the 60,000 official training images and construct nested, class-balanced
+training subsets of 1,000, 5,000, and 20,000 images from the remaining pool.
+All source-image splits precede rotation. The official 10,000-image test set is
+used only after checkpoint selection. Images are mapped to $[-1,1]$ using fixed
+normalization, and quarter turns are implemented as exact pixel permutations.
+
+Baseline A is a three-block CNN with $3\times3$ convolutions of widths 16, 32, and 64,
+ReLU activations, $2\times2$ max pooling after the first two blocks, global spatial
+averaging, and a ten-class linear readout. Baseline B uses the identical
+23,946-parameter architecture with an independently sampled uniform $C_4$ rotation
+for each training-image presentation. For each shared seed, A and B have identical
+initial weights and source-image order; separate random generators isolate
+augmentation from shuffling. Both use Adam with learning rate $10^{-3}$, no weight
+decay, batch size 128, and 30 epochs. The checkpoint with highest mean $C_4$
+validation accuracy is selected, with ties retaining the earlier epoch.
+
+\subsection{Evaluation}
+For each test image, we predict separately at $0^\circ$, $90^\circ$, $180^\circ$,
+and $270^\circ$. Mean $C_4$ accuracy averages correctness over all 40,000
+presentations; it does not average logits into an ensemble. Upright accuracy uses
+only the unrotated presentation. Rotation agreement is the fraction of source
+images with the same predicted class at all four angles, regardless of correctness.
+We report means and sample standard deviations over training seeds 0, 1, and 2.
+These seeds share one fixed data split, so the reported variation does not include
+uncertainty from resampling train/validation membership. Runs use float32 and
+deterministic PyTorch operations on an NVIDIA RTX 5070 Ti, with PyTorch 2.7.1 and
+CUDA 12.8. Complete code, split indices, checkpoints, and logs are available at
+\url{https://github.com/JerryYi767/NAVARCH-599-FA-26-Final-Project}.
+
+\subsection{Baseline Results}
+All 18 planned A/B runs completed. Table~\ref{tab:baseline_c4} reports test results.
+Compared with A, augmentation increases mean $C_4$ accuracy by 13.68, 28.98,
+and 39.77 percentage points at the three respective training sizes. At 20,000
+images, rotation agreement increases from $1.29\pm0.57\%$ to $82.94\pm1.59\%$.
+This robustness comes with lower upright accuracy: B trails A by 17.54, 10.91,
+and 8.06 percentage points, respectively. Under this fixed optimization budget,
+the results show a trade-off between upright classification and robustness to
+uniform quarter turns; they do not establish that this trade-off is unavoidable
+under other architectures or training budgets.
+
+\begin{table}[t]
+\centering
+\caption{Baseline test accuracy (\%), mean $\pm$ sample SD across three seeds.
+A: CNN; B: identical CNN with $C_4$ augmentation.}
+\label{tab:baseline_c4}
+\small
+\begin{tabular}{rrcc}
+\toprule
+Images & Model & Mean $C_4$ & Upright \\
+\midrule
+1,000 & A & $32.57\pm0.48$ & $64.96\pm1.43$ \\
+1,000 & B & $46.25\pm1.91$ & $47.42\pm0.65$ \\
+5,000 & A & $33.84\pm0.73$ & $74.13\pm0.89$ \\
+5,000 & B & $62.82\pm0.37$ & $63.22\pm0.36$ \\
+20,000 & A & $35.04\pm0.27$ & $82.67\pm0.97$ \\
+20,000 & B & $74.81\pm1.00$ & $74.61\pm0.99$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% The group may choose this full-width plot or the table to meet the 4-page limit.
+% \begin{figure*}[t]
+% \centering
+% \includegraphics[width=0.95\textwidth]{results/baselines/accuracy_vs_data.pdf}
+% \caption{Baseline accuracy versus training-set size. Error bars are sample SD
+% over three training seeds on a fixed split.}
+% \label{fig:baseline_curves}
+% \end{figure*}
+
+The architectural-equivariance comparison remains to be completed with model C.
+The final analysis should compare C directly against B at matched depth and
+parameter count, validate feature equivariance and output invariance numerically,
+and measure computational cost under a common hardware and timing protocol.
+The present A/B results neither demonstrate a benefit of architectural equivariance
+nor test the hypothesis that its benefit is greatest at small sample sizes.

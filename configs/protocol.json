@@ -1,0 +1,14 @@
+{
+  "protocol_version": "fashion-c4-v1",
+  "dataset_seed": 599,
+  "sizes": [1000, 5000, 20000],
+  "seeds": [0, 1, 2],
+  "val_size": 6000,
+  "epochs": 30,
+  "batch_size": 128,
+  "eval_batch_size": 512,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0,
+  "channels": [16, 32, 64],
+  "cpu_threads": 4
+}

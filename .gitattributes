@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.pt binary
+*.png binary
+*.pdf binary
+results/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
