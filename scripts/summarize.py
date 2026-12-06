@@ -9,7 +9,11 @@ import os
 from pathlib import Path
 import shutil
 import statistics
+import sys
 import tempfile
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 METRICS = ('upright_accuracy', 'c4_accuracy', 'rotation_agreement', 'training_seconds')
 LABELS = {'cnn': 'A: CNN', 'cnn_aug': 'B: CNN + C4 augmentation', 'c4': 'C: C4-equivariant CNN'}
@@ -32,6 +36,9 @@ def collect(runs_dir, config, methods):
                     raise ValueError(f'Incomplete run: {path}')
                 if row.get('config_sha256') != expected_hash:
                     raise ValueError(f'Configuration hash mismatch: {path}')
+                if method == 'c4':
+                    from rotation_project.c4_environment import verify_dependencies
+                    verify_dependencies(row)
                 for field in METRICS:
                     value = row.get(field)
                     if not isinstance(value, (float, int)) or not (0 <= value < float('inf')):
@@ -61,7 +68,7 @@ def aggregate(rows):
     for row in rows:
         groups.setdefault((row['method'], row['size']), []).append(row)
     result = []
-    for (method, size), members in sorted(groups.items()):
+    for (method, size), members in groups.items():
         if len({r['seed'] for r in members}) != len(members) or len(members) < 2:
             raise ValueError('Need at least two distinct seeds to compute sample standard deviation')
         item = {'method': method, 'size': size, 'n_seeds': len(members), 'parameter_count': members[0]['parameter_count']}
@@ -115,24 +122,36 @@ def save_figures(summary, output):
     colors = {'cnn': '#27659E', 'cnn_aug': '#D76B24', 'c4': '#27805B'}
     for name, fields in [('accuracy_vs_data', [('c4_accuracy', 'Mean C4 accuracy (%)'), ('upright_accuracy', 'Upright accuracy (%)')]),
                          ('rotation_agreement', [('rotation_agreement', 'All-four rotation agreement (%)')])]:
-        fig, axes = plt.subplots(1, len(fields), figsize=(10 if len(fields) == 2 else 6, 4.2), squeeze=False)
+        fig, axes = plt.subplots(1, len(fields), figsize=(9 if len(fields) == 2 else 7.2, 3.9),
+                                 squeeze=False, sharey=True)
         for ax, (field, ylabel) in zip(axes[0], fields):
-            for method in sorted({s['method'] for s in summary}):
+            for method in LABELS:
                 members = sorted((s for s in summary if s['method'] == method), key=lambda s: s['size'])
+                if not members:
+                    continue
                 ax.errorbar([s['size'] for s in members], [100*s[field+'_mean'] for s in members],
-                            yerr=[100*s[field+'_std'] for s in members], marker='o', capsize=4,
+                            yerr=[100*s[field+'_std'] for s in members], capsize=3,
+                            marker={'cnn': 'o', 'cnn_aug': 's', 'c4': '^'}[method],
+                            markersize=5, markerfacecolor='white', markeredgewidth=1.4,
                             color=colors[method], label=LABELS[method], linewidth=1.8)
             ax.set_xscale('log')
+            ax.minorticks_off()
+            ax.margins(x=0.09)
             sizes = sorted({s['size'] for s in summary})
             ax.set_xticks(sizes, [f'{s:,}' for s in sizes])
-            ax.set_xlabel('Training images (validation excluded)')
+            ax.set_xlabel('Training images')
             ax.set_ylabel(ylabel)
-            ax.set_ylim(0, 100)
+            ax.tick_params(axis='y', labelleft=True)
+            if field == 'rotation_agreement':
+                ax.set_ylim(-3, 104)
+            else:
+                ax.margins(y=0.15)
             ax.grid(alpha=0.2)
         handles, labels = axes[0][0].get_legend_handles_labels()
-        fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(0.5, 0.0), frameon=False, ncol=1 if len(fields)==1 else 2)
+        fig.legend(handles, labels, loc='lower center', frameon=False, ncol=len(labels),
+                   columnspacing=1.5, fontsize=9)
         fig.suptitle(f'Fashion-MNIST | mean ± sample SD across {summary[0]["n_seeds"]} training seeds', fontsize=11)
-        fig.tight_layout(rect=(0, 0.12, 1, 0.96))
+        fig.tight_layout(rect=(0, 0.09, 1, 1))
         fig.savefig(output / (name + '.png'))
         fig.savefig(output / (name + '.pdf'))
         plt.close(fig)
@@ -141,7 +160,14 @@ def save_figures(summary, output):
 def per_run_records(rows):
     columns = ('method','size','seed','parameter_count','best_epoch','best_validation_c4_accuracy',*METRICS,
                'train_seconds','validation_seconds','checkpoint_io_seconds','test_seconds','config_sha256','split_sha256','source_sha256')
-    return [{**{k:r[k] for k in columns}, 'environment_json':json.dumps(r['environment'], sort_keys=True)} for r in rows]
+    records = []
+    for row in rows:
+        environment = dict(row['environment'])
+        if row['method'] == 'c4':
+            environment['c4_dependencies'] = row['c4_dependencies']
+        records.append({**{key: row[key] for key in columns},
+                        'environment_json': json.dumps(environment, sort_keys=True)})
+    return records
 
 
 def _write_results(config, rows, summary, methods, runs_dir, output, archive):
@@ -157,7 +183,9 @@ def _write_results(config, rows, summary, methods, runs_dir, output, archive):
     table += ['', 'Checkpoints are selected only by mean C4 validation accuracy. No test-time ensemble is used.',
               'Seeds share a fixed data split; standard deviations do not measure split uncertainty.',
               'Timing remains raw per-run audit data with environment metadata; no cross-machine timing aggregate is produced.',
-              'C4 model C is absent unless explicitly listed. A/B results do not establish an architectural equivariance benefit.',
+              ('See paired_equivariance_differences.csv for the matched C minus B differences in percentage points.'
+               if 'c4' in methods and 'cnn_aug' in methods else
+               'Only methods listed above are included in this export.'),
               '', '![Accuracy versus data](accuracy_vs_data.png)', '', '![Rotation agreement](rotation_agreement.png)', '']
     (output / 'README.md').write_text('\n'.join(table), encoding='utf-8')
     save_figures(summary, output)
@@ -220,8 +248,6 @@ def main():
     args = parser.parse_args()
     config = json.loads(Path(args.config).read_text(encoding='utf-8'))
     rows = collect(args.runs_dir, config, args.methods)
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from rotation_project.train import source_hash
     validate_current_sources(rows, {method: source_hash(method) for method in args.methods})
     summary = aggregate(rows)

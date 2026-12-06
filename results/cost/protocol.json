@@ -1,0 +1,51 @@
+{
+  "batch_size": 128,
+  "c4_dependencies": {
+    "autograd": "1.8.0",
+    "certifi": "2026.11.20",
+    "charset-normalizer": "3.5.3",
+    "escnn": "1.0.11",
+    "idna": "3.21",
+    "joblib": "1.5.1",
+    "lie-learn": "0.0.2",
+    "py3nj": null,
+    "pymanopt": "2.2.1",
+    "requests": "2.32.5",
+    "scipy": "1.15.3",
+    "urllib3": "2.8.0"
+  },
+  "checkpoint_seed": 0,
+  "config_sha256": "6ea1afc47b077f59e4690996481c7f8488ad64b68e8061a9a0c9b9216e9ef06a",
+  "environment": {
+    "cpu_threads": 4,
+    "cublas_workspace_config": ":4096:8",
+    "cuda_runtime": "12.8",
+    "cudnn": 90701,
+    "deterministic_algorithms": true,
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "numpy": "2.2.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "tf32_cudnn": false,
+    "tf32_matmul": false,
+    "torch": "2.7.1+cu128"
+  },
+  "inference": "One eval-mode float32 forward on the same upright, device-resident validation batch. All six method orders cycle equally. Wall time via perf_counter_ns with CUDA synchronization before and after each call. Median and inclusive quartiles in milliseconds per batch.",
+  "inference_train_size": 20000,
+  "repeats_per_method": 120,
+  "source_sha256": {
+    "c4": "c10ecf3b2e4ba997546568cc03fa13f468bab8dc58c231f9e16d2b5e93488891",
+    "cnn": "859eb57af03bb138122ff5baeb7e6ec98709519117f2ab75a56a1c4457646493",
+    "cnn_aug": "859eb57af03bb138122ff5baeb7e6ec98709519117f2ab75a56a1c4457646493"
+  },
+  "split_sha256": "5b630eae37f506784678e0a65df595a2adfea3fd6ff6f9576a3efd355b555df7",
+  "training": "Mean and sample SD across seeds. training_seconds = train_seconds + validation_seconds over 30 epochs. Excludes data loading, checkpoint I/O and test evaluation.",
+  "training_seeds": [
+    0,
+    1,
+    2
+  ],
+  "validation_sample_seed": 0,
+  "warmup_per_method": 30
+}

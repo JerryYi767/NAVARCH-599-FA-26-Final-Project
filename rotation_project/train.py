@@ -209,6 +209,9 @@ def run_training(config, method, size, seed, data_dir="data", splits_dir="splits
         "protocol_version": config["protocol_version"], "config_sha256": _json_hash(config),
         "split_sha256": manifest["split_sha256"], "source_sha256": source_hash(method),
     }
+    if method == "c4":
+        from .c4_environment import dependency_versions
+        identity["c4_dependencies"] = dependency_versions()
     run_dir = Path(runs_dir) / method / f"n{size}" / f"seed{seed}"
     record = {"identity": identity, "protocol": config}
     already_exists = run_dir.exists()
@@ -342,6 +345,9 @@ def evaluate_run(run_dir, data_dir="data", device="auto"):
     validate_config(config)
     if identity["config_sha256"] != _json_hash(config) or identity["source_sha256"] != source_hash(identity["method"]):
         raise ValueError("Recorded configuration/execution source no longer matches")
+    if identity["method"] == "c4":
+        from .c4_environment import verify_dependencies
+        verify_dependencies(identity)
     selected_device = choose_device(device)
     seed_everything(identity["seed"], config["cpu_threads"])
     model = build_model(identity["method"], config).to(selected_device)

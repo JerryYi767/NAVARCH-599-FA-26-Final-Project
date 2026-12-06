@@ -1,0 +1,91 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,url,cite}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\title{When Does Rotation Equivariance Help?\\
+A Controlled Comparison on Fashion-MNIST}
+\author{\IEEEauthorblockN{Fan Yi and Black-CJ}
+\IEEEauthorblockA{NAVARCH 599, Fall 2026}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a network trained on upright images outperform a classifier trained
+with random quarter turns on rotated test views? We compare three
+convolutional networks on Fashion-MNIST at matched depth and similar
+parameter counts. We train the plain and equivariant models on upright
+images and give a second plain model random rotations. With 1,000 training
+images, tying filters over the four rotations raises mean accuracy across
+test orientations from 46.25\% with augmentation to 56.43\%. With 5,000
+images the gain is 9.58 percentage points. At 20,000 images the
+equivariant model achieves 82.73\%, 7.92 points above augmentation,
+with a median inference time of 1.86 ms per 128 images versus 0.74 ms.
+The largest accuracy gain occurred at the smallest training size.
+\end{abstract}
+
+\section{Introduction}
+A boot photographed on its side still belongs to the same clothing class.
+An ordinary convolution can learn to detect a heel at different locations,
+but the same kernel may respond differently when the heel turns through
+$90^\circ$. Random rotation augmentation exposes the classifier to such
+views. A group convolution instead ties all four orientations of a learned
+filter together~\cite{cohen2016group}. The two approaches use the same
+label assumption in different ways.
+
+We ask how much this architectural constraint adds over uniform rotation
+augmentation, how that advantage varies with the training set size, and
+what it costs on a single GPU. We distinguish three outcomes. A model
+may preserve its internal features under a known transformation law,
+predict the same class at every angle, or predict the correct class.
+An invariant classifier can still be consistently wrong, so we measure
+all three outcomes separately.
+
+\section{Experimental design}
+\subsection{Data and controls}
+Fashion-MNIST contains ten categories of $28\times28$ grayscale clothing
+images~\cite{xiao2017fashion}. We reserve 600 examples per class from
+the 60,000 training images for validation. Dataset seed 599 defines
+class-balanced, nested sets of 1,000, 5,000 and 20,000 images from the
+remaining pool. We split source images before any rotations and scale
+intensities to $[-1,1]$. Quarter turns permute pixels exactly. We assume
+each of these rotations preserves the label.
+
+Model A has three $3\times3$ convolutions with 16, 32 and 64 channels,
+unit stride, one-pixel padding and ReLU. The first two blocks end in
+$2\times2$ max pooling. A global spatial mean and a linear map produce
+ten scores. Model B has the same 23,946 parameters and initial weights
+as A for each seed. It independently samples a uniform quarter turn,
+including zero, for each training presentation. A separate random stream
+keeps source-image order identical across methods.
+
+\input{report/c4_method}
+
+\subsection{Optimization and evaluation}
+All methods train for 30 epochs with Adam, learning rate $10^{-3}$,
+batch size 128, no weight decay and no early stopping. Each epoch we
+evaluate all four views of the 6,000 validation images. We retain the
+earliest checkpoint attaining the highest mean validation accuracy and
+then evaluate the 10,000 official test images.
+
+Let $\hat y_{ik}$ be the predicted class of test image $i$ at turn $k$.
+Mean $C_4$ accuracy counts correct predictions among the 40,000 separate
+views. Upright accuracy uses $k=0$. Agreement counts the fraction of
+images with identical predictions at all four angles. We report means
+and sample standard deviations over seeds 0, 1 and 2. For each size we
+also subtract B's accuracy from C's within each seed before averaging.
+
+\section{Results}
+\input{report/c4_results}
+
+\section{Reproducibility}
+The repository contains the fixed split, environment versions, training
+logs, selected checkpoints, verification scripts and timing trials.
+All 27 runs use deterministic float32 operations with PyTorch 2.7.1,
+CUDA 12.8 and an NVIDIA GeForce RTX 5070 Laptop GPU. The archived
+experiment is available at revision \texttt{fc32e6d} in our repository,
+\url{https://github.com/JerryYi767/NAVARCH-599-FA-26-Final-Project}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{report/references}
+\end{document}

@@ -1,5 +1,8 @@
 # Frozen baseline protocol
 
+This document records the original experimental design at `9b39557`.
+See [model C and timing](C4.md) for the implementation of the planned extension.
+
 This is a controlled Fashion-MNIST experiment for NAVARCH 599. The question is whether architectural C4 rotation equivariance offers benefits beyond ordinary rotation augmentation, especially with limited training data. The baseline release implements A and B. The classmate supplies C; A/B alone cannot answer the architectural-equivariance question.
 
 ## Methods
