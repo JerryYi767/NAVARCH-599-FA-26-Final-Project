@@ -1,0 +1,51 @@
+\subsection{A discrete rotation-equivariant CNN}
+Model C encodes the four rotations through weight sharing~\cite{cohen2016group}.
+The input is a scalar field. Each hidden field has four channels indexed by
+orientation $j\in\mathbb{Z}_4$. Write $R_k$ for a counterclockwise rotation
+by $90k^\circ$ about the image center. The regular representation acts on
+both position $p$ and orientation~\cite{weiler2019general} via
+\begin{equation}
+  [T_k f]_j(p)=f_{j-k}(R_{-k}p).
+  \label{eq:action}
+\end{equation}
+We use coordinates relative to the center of each grid. All orientation
+indices wrap modulo four.
+
+The lifting layer evaluates four rotated copies of each learned spatial
+kernel. In the next two layers, let $W_j(u)$ be a reference kernel at
+offset $u$ and input orientation $j$, suppressing field indices. We form
+the kernel for output orientation $r$ by
+\begin{equation}
+  W_{r,j}(u)=W_{j-r}(R_{-r}u).
+\end{equation}
+Each layer computes a cross-correlation,
+\begin{equation}
+  [Lf]_r(p)=b+\sum_{j,u} W_{r,j}(u)\,f_j(p+u),
+\end{equation}
+with a single bias per output field. Substituting $T_k f$ and changing
+variables to $j'=j-k$ and $u'=R_{-k}u$ yields
+$[L T_k f]_r(p)=[Lf]_{r-k}(R_{-k}p)$. The lift follows by dropping
+the input orientation index. This construction uses all nine positions
+of a $3\times3$ filter and exact permutations of the square lattice.
+
+We implement the regular fields with \texttt{escnn} and expand the tied
+filters in PyTorch. The blocks contain 8, 16 and 32 fields, giving 32,
+64 and 128 scalar channels. ReLU acts pointwise. Symmetric zero padding
+preserves the square grid, and $2\times2$ max pooling after the first two
+blocks partitions the 28- and 14-pixel grids into complete windows. A
+quarter turn permutes these windows. At the final $7\times7$ grid we
+take the maximum over orientations within each field and average over
+space. Both permutations in~\eqref{eq:action} disappear, so the linear
+head receives 32 invariant values. C has 23,498 trainable parameters,
+1.87\% fewer than A and B. It sees upright images throughout training.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{results/c4_action.pdf}
+  \caption{First-block responses to a validation boot. The middle row
+  holds the orientation channel fixed. The bottom row follows channel
+  $k$ after $k$ quarter turns, recovering the rotated original response.
+  Both rows share a color scale. We show the field with the greatest
+  spatially averaged orientation variance for this image.}
+  \label{fig:action}
+\end{figure}
