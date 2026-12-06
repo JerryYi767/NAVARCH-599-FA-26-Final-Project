@@ -1,0 +1,352 @@
+{
+  "backward": {
+    "gradient_l2": 0.4167007238093898,
+    "gradient_tensors": 8,
+    "input": "random",
+    "loss": 2.2888598442077637,
+    "mode": "train",
+    "n_images": 20,
+    "parameter_tensors": 8,
+    "passed": true
+  },
+  "environment": {
+    "cpu_threads": 4,
+    "cublas_workspace_config": ":4096:8",
+    "cuda_runtime": "12.8",
+    "cudnn": 90701,
+    "deterministic_algorithms": true,
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "numpy": "2.2.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "tf32_cudnn": false,
+    "tf32_matmul": false,
+    "torch": "2.7.1+cu128"
+  },
+  "error_definition": "Per image: d = max |actual - expected|, s = max |expected|. max_rel is the largest d / max(s, float32 eps). Require d <= atol + rtol * s.",
+  "parameter_count": 23498,
+  "passed": true,
+  "random": {
+    "atol": 1e-05,
+    "dtype": "torch.float32",
+    "feature_shapes": [
+      [
+        32,
+        14,
+        14
+      ],
+      [
+        64,
+        7,
+        7
+      ],
+      [
+        128,
+        7,
+        7
+      ]
+    ],
+    "mode": "eval",
+    "n_images": 20,
+    "passed": true,
+    "rtol": 1e-05,
+    "turns": [
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          }
+        },
+        "degrees": 0,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 2.384185791015625e-07,
+            "max_error_over_tolerance": 0.009835529141128063,
+            "max_rel": 1.674223710779188e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 2.5033950805664062e-06,
+            "max_error_over_tolerance": 0.14281053841114044,
+            "max_rel": 3.3247888495679945e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 5.811452865600586e-07,
+            "max_error_over_tolerance": 0.04215036705136299,
+            "max_rel": 1.559460315547767e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 3.91155481338501e-08,
+            "max_error_over_tolerance": 0.0032298509031534195,
+            "max_rel": 1.853258879691566e-07,
+            "passed": true
+          }
+        },
+        "degrees": 90,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 2.384185791015625e-07,
+            "max_error_over_tolerance": 0.009835529141128063,
+            "max_rel": 1.674223710779188e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 2.6226043701171875e-06,
+            "max_error_over_tolerance": 0.1476610153913498,
+            "max_rel": 3.663586312541156e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 5.066394805908203e-07,
+            "max_error_over_tolerance": 0.03607574477791786,
+            "max_rel": 1.3307394510775339e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 3.166496753692627e-08,
+            "max_error_over_tolerance": 0.002614641096442938,
+            "max_rel": 1.500257127418081e-07,
+            "passed": true
+          }
+        },
+        "degrees": 180,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 2.384185791015625e-07,
+            "max_error_over_tolerance": 0.009721004404127598,
+            "max_rel": 1.6413086711963842e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 2.4139881134033203e-06,
+            "max_error_over_tolerance": 0.14038707315921783,
+            "max_rel": 3.354983164172154e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 5.662441253662109e-07,
+            "max_error_over_tolerance": 0.041129808872938156,
+            "max_rel": 1.5030724398457096e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 4.470348358154297e-08,
+            "max_error_over_tolerance": 0.0036804408300668,
+            "max_rel": 2.082882559761856e-07,
+            "passed": true
+          }
+        },
+        "degrees": 270,
+        "passed": true
+      }
+    ]
+  },
+  "random_seed": 599,
+  "source_sha256": "c10ecf3b2e4ba997546568cc03fa13f468bab8dc58c231f9e16d2b5e93488891",
+  "split_sha256": "5b630eae37f506784678e0a65df595a2adfea3fd6ff6f9576a3efd355b555df7",
+  "validation": {
+    "atol": 1e-05,
+    "dtype": "torch.float32",
+    "feature_shapes": [
+      [
+        32,
+        14,
+        14
+      ],
+      [
+        64,
+        7,
+        7
+      ],
+      [
+        128,
+        7,
+        7
+      ]
+    ],
+    "mode": "eval",
+    "n_images": 20,
+    "passed": true,
+    "rtol": 1e-05,
+    "turns": [
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          }
+        },
+        "degrees": 0,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 3.5762786865234375e-07,
+            "max_error_over_tolerance": 0.0134302768856287,
+            "max_rel": 2.15069476894314e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 4.708766937255859e-06,
+            "max_error_over_tolerance": 0.2503141760826111,
+            "max_rel": 5.343932116375072e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 5.960464477539062e-07,
+            "max_error_over_tolerance": 0.04090101644396782,
+            "max_rel": 1.303431758969964e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 5.960464477539063e-08,
+            "max_error_over_tolerance": 0.004866559989750385,
+            "max_rel": 2.6516892148720217e-07,
+            "passed": true
+          }
+        },
+        "degrees": 90,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 2.384185791015625e-07,
+            "max_error_over_tolerance": 0.00898309238255024,
+            "max_rel": 1.4413957671877142e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 4.1425228118896484e-06,
+            "max_error_over_tolerance": 0.22021310031414032,
+            "max_rel": 4.701307261711918e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 6.258487701416016e-07,
+            "max_error_over_tolerance": 0.0429437980055809,
+            "max_rel": 1.3683727502211696e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 3.725290298461914e-08,
+            "max_error_over_tolerance": 0.003068505320698023,
+            "max_rel": 1.7404586571956315e-07,
+            "passed": true
+          }
+        },
+        "degrees": 180,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 3.5762786865234375e-07,
+            "max_error_over_tolerance": 0.013420874252915382,
+            "max_rel": 2.1482846079834417e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 4.172325134277344e-06,
+            "max_error_over_tolerance": 0.22179736196994781,
+            "max_rel": 4.7351295506814495e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 5.364418029785156e-07,
+            "max_error_over_tolerance": 0.035992708057165146,
+            "max_rel": 1.1304493909847224e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 2.9802322387695312e-08,
+            "max_error_over_tolerance": 0.002470881212502718,
+            "max_rel": 1.4457214092544746e-07,
+            "passed": true
+          }
+        },
+        "degrees": 270,
+        "passed": true
+      }
+    ]
+  },
+  "validation_indices": [
+    56354,
+    35841,
+    47865,
+    6109,
+    25855,
+    8558,
+    888,
+    15291,
+    42170,
+    28589,
+    13218,
+    30186,
+    27788,
+    3938,
+    38375,
+    49355,
+    47494,
+    40850,
+    17555,
+    46558
+  ],
+  "weights": {
+    "initial_seed": 0
+  }
+}

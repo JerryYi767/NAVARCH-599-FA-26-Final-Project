@@ -9,7 +9,11 @@ import os
 from pathlib import Path
 import shutil
 import statistics
+import sys
 import tempfile
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 METRICS = ('upright_accuracy', 'c4_accuracy', 'rotation_agreement', 'training_seconds')
 LABELS = {'cnn': 'A: CNN', 'cnn_aug': 'B: CNN + C4 augmentation', 'c4': 'C: C4-equivariant CNN'}
@@ -32,6 +36,9 @@ def collect(runs_dir, config, methods):
                     raise ValueError(f'Incomplete run: {path}')
                 if row.get('config_sha256') != expected_hash:
                     raise ValueError(f'Configuration hash mismatch: {path}')
+                if method == 'c4':
+                    from rotation_project.c4_environment import verify_dependencies
+                    verify_dependencies(row)
                 for field in METRICS:
                     value = row.get(field)
                     if not isinstance(value, (float, int)) or not (0 <= value < float('inf')):
@@ -141,7 +148,14 @@ def save_figures(summary, output):
 def per_run_records(rows):
     columns = ('method','size','seed','parameter_count','best_epoch','best_validation_c4_accuracy',*METRICS,
                'train_seconds','validation_seconds','checkpoint_io_seconds','test_seconds','config_sha256','split_sha256','source_sha256')
-    return [{**{k:r[k] for k in columns}, 'environment_json':json.dumps(r['environment'], sort_keys=True)} for r in rows]
+    records = []
+    for row in rows:
+        environment = dict(row['environment'])
+        if row['method'] == 'c4':
+            environment['c4_dependencies'] = row['c4_dependencies']
+        records.append({**{key: row[key] for key in columns},
+                        'environment_json': json.dumps(environment, sort_keys=True)})
+    return records
 
 
 def _write_results(config, rows, summary, methods, runs_dir, output, archive):
@@ -157,7 +171,9 @@ def _write_results(config, rows, summary, methods, runs_dir, output, archive):
     table += ['', 'Checkpoints are selected only by mean C4 validation accuracy. No test-time ensemble is used.',
               'Seeds share a fixed data split; standard deviations do not measure split uncertainty.',
               'Timing remains raw per-run audit data with environment metadata; no cross-machine timing aggregate is produced.',
-              'C4 model C is absent unless explicitly listed. A/B results do not establish an architectural equivariance benefit.',
+              ('See paired_equivariance_differences.csv for the matched C minus B differences in percentage points.'
+               if 'c4' in methods and 'cnn_aug' in methods else
+               'Only methods listed above are included in this export.'),
               '', '![Accuracy versus data](accuracy_vs_data.png)', '', '![Rotation agreement](rotation_agreement.png)', '']
     (output / 'README.md').write_text('\n'.join(table), encoding='utf-8')
     save_figures(summary, output)
@@ -220,8 +236,6 @@ def main():
     args = parser.parse_args()
     config = json.loads(Path(args.config).read_text(encoding='utf-8'))
     rows = collect(args.runs_dir, config, args.methods)
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from rotation_project.train import source_hash
     validate_current_sources(rows, {method: source_hash(method) for method in args.methods})
     summary = aggregate(rows)
