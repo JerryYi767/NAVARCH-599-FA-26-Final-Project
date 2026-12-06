@@ -2,7 +2,7 @@
 
 NAVARCH 599 final project: a controlled comparison between an ordinary CNN (A), the same CNN with C4 rotation augmentation (B), and a C4-equivariant CNN (C) on Fashion-MNIST.
 
-This release contains Fan Yi's A/B implementation and shared experiment pipeline. Model C and its numerical equivariance verification belong to the classmate. **No C result is claimed.** See [recorded baseline results](results/baselines/README.md) for actual experiment completion and [the Chinese handoff](docs/HANDOFF_ZH.md) for the next contributor's tasks.
+Fan Yi contributed the split, baselines and common trainer. Black-CJ contributed the [C4 classifier and numerical checks](docs/C4.md), the matched computational cost study and the C–B analysis. [Combined results](results/combined/README.md) and [cost measurements](results/cost/) use a new run of all three models on one GPU. The [original A/B archive](results/baselines/README.md) is preserved at its original source revision `9b39557`.
 
 ## Quick start
 
@@ -15,7 +15,6 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
 python -m rotation_project prepare
 ```
 
@@ -23,31 +22,55 @@ For a CPU-only machine, replace `cu128` with `cpu` and use `--device cpu` below.
 
 `prepare` downloads approximately 31 MB of official compressed data, verifies checksums, and checks/reuses the committed split indices. Raw data stays in ignored `data/`.
 
+## Install C dependencies
+
+The reference environment used 64-bit CPython 3.12.10 on Windows. Complete the quick start, then run these commands in that same virtual environment. The build uses a short, disposable path inside the ignored data directory. Use a fresh build directory if it already exists.
+
+```powershell
+python -m pip install -r requirements-c4.txt
+New-Item -ItemType Directory data/build -ErrorAction Stop | Out-Null
+Push-Location data/build
+git clone https://github.com/AMLab-Amsterdam/lie_learn.git lie_learn
+git -C lie_learn checkout edf012f5f60af320175d2e6269db78b984b5bfc3
+python -m pip download --no-deps -d build-tools Cython==3.0.12 ziglang==0.13.0 wheel==0.45.1
+python -m pip download --no-deps -d wheels numpy==2.2.6 scipy==1.15.3
+python -B ../../scripts/build_lie_windows.py
+python -m pip install --no-deps wheels/lie_learn-0.0.2-cp312-cp312-win_amd64.whl escnn==1.0.11
+Pop-Location
+python -m unittest discover -s tests -v
+```
+
+The build script compiles the four lie-learn extensions with Cython and Zig and adapts obsolete NumPy and Python imports in a staging directory. On Linux with a C compiler, install the same lie-learn Git revision from source. The Windows build is the tested path. The escnn wheel declares `py3nj` for SO(3) and warns when it is absent. This C4-only setup uses escnn's built-in fallback, records the absence in each C run and reports the expected missing dependency under `pip check`. Installing py3nj changes the recorded dependency set.
+
 ## Smoke test, then full reproduction
 
 ```bash
 # Two epochs only, isolated from formal results; not report evidence.
-python -m rotation_project train --method cnn_aug --size 1000 --seed 0 --config configs/smoke.json --runs-dir runs/smoke --device cuda
+python scripts/verify_symmetry.py --device cuda --output runs/initial.json
+python -m rotation_project train --method c4 --size 1000 --seed 0 --config configs/smoke.json --runs-dir runs/smoke --device cuda
 
-# All 18 A/B formal runs: three sizes, three seeds, two methods, 30 epochs each.
-python -m rotation_project sweep --methods cnn cnn_aug --device cuda --resume
+# Three sizes, three seeds, three methods, 30 epochs each.
+python -m rotation_project sweep --methods cnn cnn_aug c4 --device cuda --resume
 
 # Validate the complete matrix, archive selected checkpoints and regenerate tables/figures.
-python scripts/summarize.py --runs-dir runs --output-dir results/reproduced --archive
+python scripts/summarize.py --runs-dir runs --methods cnn cnn_aug c4 --output-dir results/reproduced --archive
+python scripts/verify_symmetry.py --device cuda --run-dir results/reproduced/runs/c4/n20000/seed0 --output runs/trained.json
+python scripts/plot_action.py --run-dir results/reproduced/runs/c4/n20000/seed0 --output runs/c4_action
+python scripts/benchmark.py --results-dir results/reproduced --output-dir results/reproduced-cost --device cuda
 ```
 
 `--resume` skips complete matching runs and resumes interrupted runs from a fully saved `last.pt`. A configuration, split or execution-source mismatch is rejected. Resuming an interrupted run additionally requires the recorded hardware/software environment. If interruption occurs before the first `last.pt` is committed but after other artifacts appear, the program refuses recovery: preserve that partial directory and use a new `--runs-dir`. A failed or killed run is never counted as complete. If a forcibly killed process leaves `.run.lock`, verify that process is no longer running before removing only that stale lock. Existing runs are never silently overwritten.
 
 Summary export requires a **new** output directory (default `results/reproduced`), checks archive inputs first, and publishes the directory only after the export is complete. A repeat export to an existing destination is refused; choose a new name. Raw per-run timing and environment metadata remain in `per_run.csv`; summary tables aggregate accuracy/agreement only, because logs from different hardware are not a common cost benchmark.
 
-Freeze source files and installed dependencies for the entire sweep; live editing is unsupported because Python caches imported modules. Automatic environment checks currently cover the recorded baseline stack. The C contributor must add version recording and consistency checks for escnn and its dependencies, as detailed in the handoff. When importing published runs, verify their files against the original SHA256 manifest and stop on any copy/checksum error; an export checksum alone does not establish that an input checkpoint is valid.
+Freeze the Python package and dependencies before launching a sweep. C records escnn and dependency versions in the run identity. Resume, re-evaluation and combined summary reject version drift. The shared trainer gained dependency checks, which changed its source hash. Reproduce the historical A/B archive from `9b39557` and use this checkout for the 27-run comparison. An A/B-only run still works with the quick start alone and `--methods cnn cnn_aug`.
 
 The formal protocol is [documented here](docs/PROTOCOL.md). One epoch evaluates the full 6,000-image validation set under four rotations; selected checkpoints are based solely on mean validation accuracy. Test results do not select checkpoints. The result matrix must be complete before the summary script will produce a report.
 
 ## Check a published checkpoint without retraining
 
 ```bash
-python -m rotation_project evaluate --run-dir results/baselines/runs/cnn_aug/n1000/seed0 --device cuda
+python -m rotation_project evaluate --run-dir results/combined/runs/c4/n20000/seed0 --device cuda
 ```
 
 This reads `config.json` and `best.pt`, verifies configuration/source identity, and evaluates all 10,000 test images at all four C4 rotations. Download the dataset with `prepare` first. The command prints metrics without changing the archived run. It does not need `last.pt`.
@@ -66,22 +89,14 @@ This reads `config.json` and `best.pt`, verifies configuration/source identity, 
 | `tests/` | Offline scientific and training regression checks |
 | `scripts/summarize.py` | Complete-matrix validation, seed statistics, paired differences, figures |
 | `results/baselines/` | Actual baseline artifacts and SHA256 manifest |
-| `docs/HANDOFF_ZH.md` | Classmate's implementation/experiment checklist |
-| `report/fan_sections.tex` | Fan's methods and baseline-results text for integration into the final paper |
-
-## Adding C
-
-Implement `rotation_project/equivariant.py:build_model(config)` returning an `nn.Module` with `convolutional_depth = 3`. Inputs are normalized ordinary tensors `[B,1,28,28]`; outputs are logits `[B,10]`. The factory checks parameter count against the 23,946-parameter baseline (within 10%). Add numerical feature-equivariance and output-invariance tests before formal runs. The absent plugin fails explicitly; it never uses an ordinary CNN under the C label.
-
-```bash
-python -m rotation_project sweep --methods c4 --device cuda --resume
-python scripts/summarize.py --runs-dir runs --methods cnn cnn_aug c4 --output-dir results/combined --archive
-```
-
-The combined summary expects all 27 runs under one `runs` tree; copy the archived A/B run directories from `results/baselines/runs/` into your ignored `runs/` if you are only adding C. Do not modify the archived baseline evidence. Keep all local C helper code inside `rotation_project/`; C's identity hashes every Python file recursively in that package. A/B use a source hash independent of those extra C files; modifying the common trainer/data/model factory requires a versioned, consistently rerun experiment.
+| `docs/HANDOFF_ZH.md` | Original allocation and acceptance criteria |
+| `rotation_project/equivariant.py` | Regular fields, discrete rotation weight sharing and invariant readout |
+| `scripts/verify_symmetry.py` | Independent feature and logit checks, plus a backward pass |
+| `scripts/benchmark.py` | Matched training times and synchronized inference trials |
+| `report/` | IEEE paper components and bibliography |
 
 ## Interpretation and reporting
 
 C4 accuracy is the average accuracy across four rotated presentations, not an ensemble of four logits. Rotation agreement measures identical predicted classes, not correctness or a mathematical proof. Error bars use sample standard deviation over three training seeds with the same split. See [metric definitions and limitations](docs/PROTOCOL.md).
 
-The course report is one shared IEEE-style LaTeX paper with a four-page body (references excluded), submitted with source files and this repository link. The included section text is a component for that report, not a claim that the complete three-method project is finished. Code and documentation were developed with AI assistance; group members should review, understand and verify what they submit and follow the course's AI-use rules.
+See [report integration](report/README.md) for the IEEE LaTeX draft and its source files. Code and documentation were developed with AI assistance. Group members should review, understand and verify what they submit and follow the course's AI-use rules.

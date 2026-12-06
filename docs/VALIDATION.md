@@ -1,5 +1,8 @@
 # Validation evidence
 
+This page preserves Fan Yi's original baseline checks at `9b39557`. For the
+three-method reproduction, see [C4](C4.md) and the [combined run archive](../results/combined/README.md).
+
 Baseline run date: December 1, 2026 (America/New_York).
 
 ## Checks performed by the integrating session

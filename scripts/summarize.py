@@ -68,7 +68,7 @@ def aggregate(rows):
     for row in rows:
         groups.setdefault((row['method'], row['size']), []).append(row)
     result = []
-    for (method, size), members in sorted(groups.items()):
+    for (method, size), members in groups.items():
         if len({r['seed'] for r in members}) != len(members) or len(members) < 2:
             raise ValueError('Need at least two distinct seeds to compute sample standard deviation')
         item = {'method': method, 'size': size, 'n_seeds': len(members), 'parameter_count': members[0]['parameter_count']}
@@ -122,24 +122,36 @@ def save_figures(summary, output):
     colors = {'cnn': '#27659E', 'cnn_aug': '#D76B24', 'c4': '#27805B'}
     for name, fields in [('accuracy_vs_data', [('c4_accuracy', 'Mean C4 accuracy (%)'), ('upright_accuracy', 'Upright accuracy (%)')]),
                          ('rotation_agreement', [('rotation_agreement', 'All-four rotation agreement (%)')])]:
-        fig, axes = plt.subplots(1, len(fields), figsize=(10 if len(fields) == 2 else 6, 4.2), squeeze=False)
+        fig, axes = plt.subplots(1, len(fields), figsize=(9 if len(fields) == 2 else 7.2, 3.9),
+                                 squeeze=False, sharey=True)
         for ax, (field, ylabel) in zip(axes[0], fields):
-            for method in sorted({s['method'] for s in summary}):
+            for method in LABELS:
                 members = sorted((s for s in summary if s['method'] == method), key=lambda s: s['size'])
+                if not members:
+                    continue
                 ax.errorbar([s['size'] for s in members], [100*s[field+'_mean'] for s in members],
-                            yerr=[100*s[field+'_std'] for s in members], marker='o', capsize=4,
+                            yerr=[100*s[field+'_std'] for s in members], capsize=3,
+                            marker={'cnn': 'o', 'cnn_aug': 's', 'c4': '^'}[method],
+                            markersize=5, markerfacecolor='white', markeredgewidth=1.4,
                             color=colors[method], label=LABELS[method], linewidth=1.8)
             ax.set_xscale('log')
+            ax.minorticks_off()
+            ax.margins(x=0.09)
             sizes = sorted({s['size'] for s in summary})
             ax.set_xticks(sizes, [f'{s:,}' for s in sizes])
-            ax.set_xlabel('Training images (validation excluded)')
+            ax.set_xlabel('Training images')
             ax.set_ylabel(ylabel)
-            ax.set_ylim(0, 100)
+            ax.tick_params(axis='y', labelleft=True)
+            if field == 'rotation_agreement':
+                ax.set_ylim(-3, 104)
+            else:
+                ax.margins(y=0.15)
             ax.grid(alpha=0.2)
         handles, labels = axes[0][0].get_legend_handles_labels()
-        fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(0.5, 0.0), frameon=False, ncol=1 if len(fields)==1 else 2)
+        fig.legend(handles, labels, loc='lower center', frameon=False, ncol=len(labels),
+                   columnspacing=1.5, fontsize=9)
         fig.suptitle(f'Fashion-MNIST | mean ± sample SD across {summary[0]["n_seeds"]} training seeds', fontsize=11)
-        fig.tight_layout(rect=(0, 0.12, 1, 0.96))
+        fig.tight_layout(rect=(0, 0.09, 1, 1))
         fig.savefig(output / (name + '.png'))
         fig.savefig(output / (name + '.pdf'))
         plt.close(fig)

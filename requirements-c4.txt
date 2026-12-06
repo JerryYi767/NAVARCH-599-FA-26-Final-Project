@@ -1,4 +1,4 @@
-# Install after requirements.txt, the lie-learn wheel and escnn --no-deps.
+# Install after requirements.txt. See README for lie-learn and escnn 1.0.11.
 scipy==1.15.3
 joblib==1.5.1
 pymanopt==2.2.1

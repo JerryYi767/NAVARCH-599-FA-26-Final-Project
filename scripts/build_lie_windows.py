@@ -1,10 +1,10 @@
-"""Build lie-learn 0.0.2 with CPython 3.12 x64 on Windows in this directory.
+"""Build lie-learn 0.0.2 with CPython 3.12 x64 on Windows from data/build.
 
 git clone https://github.com/AMLab-Amsterdam/lie_learn.git lie_learn
 git -C lie_learn checkout edf012f5f60af320175d2e6269db78b984b5bfc3
 python -m pip download --no-deps -d build-tools Cython==3.0.12 ziglang==0.13.0 wheel==0.45.1
 python -m pip download --no-deps -d wheels numpy==2.2.6 scipy==1.15.3
-python -B ../scripts/build_lie_windows.py
+python -B ../../scripts/build_lie_windows.py
 """
 import os
 from pathlib import Path

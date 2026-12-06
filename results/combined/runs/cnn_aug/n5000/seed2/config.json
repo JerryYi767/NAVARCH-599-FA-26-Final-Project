@@ -1,0 +1,37 @@
+{
+  "identity": {
+    "config_sha256": "6ea1afc47b077f59e4690996481c7f8488ad64b68e8061a9a0c9b9216e9ef06a",
+    "method": "cnn_aug",
+    "protocol_version": "fashion-c4-v1",
+    "seed": 2,
+    "size": 5000,
+    "source_sha256": "859eb57af03bb138122ff5baeb7e6ec98709519117f2ab75a56a1c4457646493",
+    "split_sha256": "5b630eae37f506784678e0a65df595a2adfea3fd6ff6f9576a3efd355b555df7"
+  },
+  "protocol": {
+    "batch_size": 128,
+    "channels": [
+      16,
+      32,
+      64
+    ],
+    "cpu_threads": 4,
+    "dataset_seed": 599,
+    "epochs": 30,
+    "eval_batch_size": 512,
+    "learning_rate": 0.001,
+    "protocol_version": "fashion-c4-v1",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "sizes": [
+      1000,
+      5000,
+      20000
+    ],
+    "val_size": 6000,
+    "weight_decay": 0.0
+  }
+}

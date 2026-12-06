@@ -1,0 +1,375 @@
+{
+  "backward": {
+    "gradient_l2": 28.77752805513316,
+    "gradient_tensors": 8,
+    "input": "random",
+    "loss": 4.5223565101623535,
+    "mode": "train",
+    "n_images": 20,
+    "parameter_tensors": 8,
+    "passed": true
+  },
+  "environment": {
+    "cpu_threads": 4,
+    "cublas_workspace_config": ":4096:8",
+    "cuda_runtime": "12.8",
+    "cudnn": 90701,
+    "deterministic_algorithms": true,
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "numpy": "2.2.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "tf32_cudnn": false,
+    "tf32_matmul": false,
+    "torch": "2.7.1+cu128"
+  },
+  "error_definition": "Per image: d = max |actual - expected|, s = max |expected|. max_rel is the largest d / max(s, float32 eps). Require d <= atol + rtol * s.",
+  "parameter_count": 23498,
+  "passed": true,
+  "random": {
+    "atol": 1e-05,
+    "dtype": "torch.float32",
+    "feature_shapes": [
+      [
+        32,
+        14,
+        14
+      ],
+      [
+        64,
+        7,
+        7
+      ],
+      [
+        128,
+        7,
+        7
+      ]
+    ],
+    "mode": "eval",
+    "n_images": 20,
+    "passed": true,
+    "rtol": 1e-05,
+    "turns": [
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          }
+        },
+        "degrees": 0,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 4.76837158203125e-07,
+            "max_error_over_tolerance": 0.013873179443180561,
+            "max_rel": 1.9565641196095385e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 5.91278076171875e-05,
+            "max_error_over_tolerance": 0.3418784439563751,
+            "max_rel": 3.628590093285311e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 4.8160552978515625e-05,
+            "max_error_over_tolerance": 0.12200562655925751,
+            "max_rel": 1.2517673440015642e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 2.384185791015625e-06,
+            "max_error_over_tolerance": 0.033987611532211304,
+            "max_rel": 3.963820915942051e-07,
+            "passed": true
+          }
+        },
+        "degrees": 90,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 4.76837158203125e-07,
+            "max_error_over_tolerance": 0.013873179443180561,
+            "max_rel": 1.9565641196095385e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 5.626678466796875e-05,
+            "max_error_over_tolerance": 0.32533591985702515,
+            "max_rel": 3.4530132779764244e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 4.1484832763671875e-05,
+            "max_error_over_tolerance": 0.10509395599365234,
+            "max_rel": 1.0782550816657022e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 2.86102294921875e-06,
+            "max_error_over_tolerance": 0.04104820266366005,
+            "max_rel": 4.792405547959788e-07,
+            "passed": true
+          }
+        },
+        "degrees": 180,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 4.76837158203125e-07,
+            "max_error_over_tolerance": 0.013873179443180561,
+            "max_rel": 1.9565641196095385e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 5.53131103515625e-05,
+            "max_error_over_tolerance": 0.3198217451572418,
+            "max_rel": 3.394487521291012e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 3.4809112548828125e-05,
+            "max_error_over_tolerance": 0.08818228542804718,
+            "max_rel": 9.047427624864213e-07,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 2.384185791015625e-06,
+            "max_error_over_tolerance": 0.03420683369040489,
+            "max_rel": 3.9936711004884273e-07,
+            "passed": true
+          }
+        },
+        "degrees": 270,
+        "passed": true
+      }
+    ]
+  },
+  "random_seed": 599,
+  "source_sha256": "c10ecf3b2e4ba997546568cc03fa13f468bab8dc58c231f9e16d2b5e93488891",
+  "split_sha256": "5b630eae37f506784678e0a65df595a2adfea3fd6ff6f9576a3efd355b555df7",
+  "validation": {
+    "atol": 1e-05,
+    "dtype": "torch.float32",
+    "feature_shapes": [
+      [
+        32,
+        14,
+        14
+      ],
+      [
+        64,
+        7,
+        7
+      ],
+      [
+        128,
+        7,
+        7
+      ]
+    ],
+    "mode": "eval",
+    "n_images": 20,
+    "passed": true,
+    "rtol": 1e-05,
+    "turns": [
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 0.0,
+            "max_error_over_tolerance": 0.0,
+            "max_rel": 0.0,
+            "passed": true
+          }
+        },
+        "degrees": 0,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 9.5367431640625e-07,
+            "max_error_over_tolerance": 0.019298570230603218,
+            "max_rel": 2.4194591219384165e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 7.62939453125e-05,
+            "max_error_over_tolerance": 0.23568232357501984,
+            "max_rel": 2.431949269521283e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 5.7220458984375e-05,
+            "max_error_over_tolerance": 0.10122434794902802,
+            "max_rel": 1.032538875733735e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 5.7220458984375e-06,
+            "max_error_over_tolerance": 0.04878503456711769,
+            "max_rel": 5.354901873033668e-07,
+            "passed": true
+          }
+        },
+        "degrees": 90,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 9.5367431640625e-07,
+            "max_error_over_tolerance": 0.01882803998887539,
+            "max_rel": 2.3459577391804487e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 8.392333984375e-05,
+            "max_error_over_tolerance": 0.25925055146217346,
+            "max_rel": 2.6751442874228815e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 5.6624412536621094e-05,
+            "max_error_over_tolerance": 0.11066252738237381,
+            "max_rel": 1.1286834933343926e-06,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 5.7220458984375e-06,
+            "max_error_over_tolerance": 0.03956243768334389,
+            "max_rel": 4.414025056576065e-07,
+            "passed": true
+          }
+        },
+        "degrees": 180,
+        "passed": true
+      },
+      {
+        "checks": {
+          "block_1": {
+            "max_abs": 9.5367431640625e-07,
+            "max_error_over_tolerance": 0.018938126042485237,
+            "max_rel": 2.3630731504908908e-07,
+            "passed": true
+          },
+          "block_2": {
+            "max_abs": 8.392333984375e-05,
+            "max_error_over_tolerance": 0.25925055146217346,
+            "max_rel": 2.6751442874228815e-06,
+            "passed": true
+          },
+          "block_3": {
+            "max_abs": 5.53131103515625e-05,
+            "max_error_over_tolerance": 0.09645113348960876,
+            "max_rel": 9.837367542786524e-07,
+            "passed": true
+          },
+          "logits": {
+            "max_abs": 5.7220458984375e-06,
+            "max_error_over_tolerance": 0.05934365838766098,
+            "max_rel": 6.621037300647004e-07,
+            "passed": true
+          }
+        },
+        "degrees": 270,
+        "passed": true
+      }
+    ]
+  },
+  "validation_indices": [
+    56354,
+    35841,
+    47865,
+    6109,
+    25855,
+    8558,
+    888,
+    15291,
+    42170,
+    28589,
+    13218,
+    30186,
+    27788,
+    3938,
+    38375,
+    49355,
+    47494,
+    40850,
+    17555,
+    46558
+  ],
+  "weights": {
+    "epoch": 28,
+    "identity": {
+      "c4_dependencies": {
+        "autograd": "1.8.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "escnn": "1.0.11",
+        "idna": "3.21",
+        "joblib": "1.5.1",
+        "lie-learn": "0.0.2",
+        "py3nj": null,
+        "pymanopt": "2.2.1",
+        "requests": "2.32.5",
+        "scipy": "1.15.3",
+        "urllib3": "2.8.0"
+      },
+      "config_sha256": "6ea1afc47b077f59e4690996481c7f8488ad64b68e8061a9a0c9b9216e9ef06a",
+      "method": "c4",
+      "protocol_version": "fashion-c4-v1",
+      "seed": 0,
+      "size": 20000,
+      "source_sha256": "c10ecf3b2e4ba997546568cc03fa13f468bab8dc58c231f9e16d2b5e93488891",
+      "split_sha256": "5b630eae37f506784678e0a65df595a2adfea3fd6ff6f9576a3efd355b555df7"
+    }
+  }
+}
